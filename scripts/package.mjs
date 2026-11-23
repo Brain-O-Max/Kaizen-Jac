@@ -19,7 +19,7 @@ loadEnvConfig(root, false);
 
 const SITES = {
   enterprise: 'Kaizen Enterprise',
-  design: 'Kaizen Design & Development',
+  development: 'Kaizen Design & Development',
   training: 'Kaizen Training Center',
 };
 
@@ -43,8 +43,8 @@ const hostOf = (url) => {
   }
 };
 
-// Hosting panels such as DirectAdmin put a subdomain's files in a folder of the main site (public_html/design),
-// so the main domain would also serve that site at /design/. The main site's .htaccess redirects those paths
+// Hosting panels such as DirectAdmin put a subdomain's files in a folder of the main site (public_html/development),
+// so the main domain would also serve that site at /development/. The main site's .htaccess redirects those paths
 // to the subdomain instead.
 function rootHtaccess(site) {
   const template = fs.readFileSync(path.join(root, 'php', 'root.htaccess'), 'utf8');
@@ -70,7 +70,7 @@ function packageSite(site) {
   if (!password || password === 'change-me') {
     throw new Error(`Set ADMIN_PASSWORD_${site.toUpperCase()} (or ADMIN_PASSWORD) in .env.production.local first.`);
   }
-  const missingUrls = ['SITE_URL_ENTERPRISE', 'SITE_URL_DESIGN', 'SITE_URL_TRAINING'].filter((k) => !process.env[k]);
+  const missingUrls = ['SITE_URL_ENTERPRISE', 'SITE_URL_DEVELOPMENT', 'SITE_URL_TRAINING'].filter((k) => !process.env[k]);
   if (missingUrls.length) console.warn(`! ${missingUrls.join(', ')} not set: footer links and SEO will point to localhost.`);
 
   console.log(`\n=== Building ${SITES[site]} (SITE=${site})`);
