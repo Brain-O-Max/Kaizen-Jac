@@ -57,14 +57,19 @@ export interface Project {
   certifications?: string;
   duration?: string;
   targetMarket?: string;
-  [key: string]: string | undefined;
+  // Photos shown in the "View Details" popup. Not shown on the card itself.
+  images?: string[];
+  [key: string]: string | string[] | undefined;
 }
 
 // One product in a catalog category (e.g. a type of infant formula).
 export interface ProductItem {
   name: string;
   description: string;
+  // Older single photo, kept for content saved before `images` existed. Read photos with productImages().
   image?: string;
+  // Photos shown in the product's "View Details" popup; the first one is also the card thumbnail.
+  images?: string[];
 }
 
 // A group of related products shown on the Kaizen Enterprise page.
@@ -85,7 +90,10 @@ export interface Business {
   name: string;
   shortTitle: string;
   tagline: string;
+  // Main image: the first hero image. The admin keeps it equal to images[0]; used for SEO and link previews.
   image: string;
+  // Hero slideshow images. Older content has only `image`; read them with heroImages().
+  images?: string[];
   accentColor: string;
   badge: string;
   summary: string;
@@ -99,6 +107,14 @@ export interface Business {
   trainingModel?: string;
   productCategories?: ProductCategory[];
 }
+
+// Image lists, falling back to the single `image` field for content saved before `images` existed.
+const cleanImages = (list: (string | undefined)[] | undefined) =>
+  (list ?? []).filter((url): url is string => Boolean(url && url.trim()));
+
+export const heroImages = (b: Business) => (b.images?.length ? cleanImages(b.images) : cleanImages([b.image]));
+export const productImages = (p: ProductItem) => (p.images?.length ? cleanImages(p.images) : cleanImages([p.image]));
+export const projectImages = (p: Project) => cleanImages(p.images);
 
 export interface SiteContent {
   meta: SiteMeta;

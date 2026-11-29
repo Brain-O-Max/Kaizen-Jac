@@ -7,7 +7,7 @@ backend saves content, uploads and contact-form inquiries.
 | Site | `SITE` value | Where it runs | Local port |
 | --- | --- | --- | --- |
 | Kaizen Enterprise | `enterprise` | main domain, e.g. `kaizenenterprise.com` | 3000 |
-| Kaizen Design & Development | `design` | subdomain, e.g. `design.kaizenenterprise.com` | 3001 |
+| Kaizen Design & Development | `development` | subdomain, e.g. `development.kaizenenterprise.com` | 3001 |
 | Kaizen Training Center | `training` | subdomain, e.g. `training.kaizenenterprise.com` | 3002 |
 
 The same code is built three times. `SITE` decides which website a build contains: its home page (`/`), its admin
@@ -60,7 +60,7 @@ npm install
 cp .env.example .env.local   # then set ADMIN_PASSWORD
 npm run dev:all              # PHP backend (port 8080) + all three sites (ports 3000, 3001, 3002)
 npm run php                  # or start them separately: the PHP backend...
-npm run dev:enterprise       # ...and one site: dev:enterprise / dev:design / dev:training
+npm run dev:enterprise       # ...and one site: dev:enterprise / dev:development / dev:training
 npm run typecheck
 ```
 
@@ -76,14 +76,14 @@ Create `.env.production.local` (copy `.env.example`) with the live settings:
 
 | Variable | Meaning |
 | --- | --- |
-| `ADMIN_PASSWORD_ENTERPRISE`, `ADMIN_PASSWORD_DESIGN`, `ADMIN_PASSWORD_TRAINING` | Admin password per site (or one `ADMIN_PASSWORD` for all). Only a salted hash goes into the package. |
-| `SITE_URL_ENTERPRISE`, `SITE_URL_DESIGN`, `SITE_URL_TRAINING` | Public address of each site, for the footer links and SEO. |
+| `ADMIN_PASSWORD_ENTERPRISE`, `ADMIN_PASSWORD_DEVELOPMENT`, `ADMIN_PASSWORD_TRAINING` | Admin password per site (or one `ADMIN_PASSWORD` for all). Only a salted hash goes into the package. |
+| `SITE_URL_ENTERPRISE`, `SITE_URL_DEVELOPMENT`, `SITE_URL_TRAINING` | Public address of each site, for the footer links and SEO. |
 | `INQUIRY_EMAIL` (or `INQUIRY_EMAIL_<SITE>`) | Optional. Where contact-form inquiries are emailed. Default: the contact email saved in the admin. |
 
 Then run:
 
 ```bash
-npm run package:all          # or package:enterprise / package:design / package:training
+npm run package:all          # or package:enterprise / package:development / package:training
 ```
 
 This creates `deploy/<site>/` and `deploy/<site>.zip` for each site.
@@ -92,7 +92,7 @@ This creates `deploy/<site>/` and `deploy/<site>.zip` for each site.
 
 For each site, in cPanel:
 
-1. Create the subdomains (`design.`, `training.`) under **Domains**. Note each one's document root folder.
+1. Create the subdomains (`development.`, `training.`) under **Domains**. Note each one's document root folder.
 2. Open **File Manager** and go to the site's folder (`public_html` for the main domain). Upload `deploy/<site>.zip`,
    then right-click it, choose **Extract**, and delete the zip. Turn on **Settings → Show Hidden Files** to check that
    the `.htaccess` files are there.
@@ -111,27 +111,27 @@ the three admin passwords and URLs, and `npm run package:all` builds the zips.
 | Site | Address | Folder in File Manager | Zip |
 | --- | --- | --- | --- |
 | Kaizen Enterprise | https://kaizen-jac.org | `domains/kaizen-jac.org/public_html` | `deploy/enterprise.zip` |
-| Kaizen Design & Development | https://design.kaizen-jac.org | `domains/kaizen-jac.org/public_html/design` | `deploy/design.zip` |
+| Kaizen Design & Development | https://development.kaizen-jac.org | `domains/kaizen-jac.org/public_html/development` | `deploy/development.zip` |
 | Kaizen Training Center | https://training.kaizen-jac.org | `domains/kaizen-jac.org/public_html/training` | `deploy/training.zip` |
 
 DirectAdmin keeps a subdomain's files in a folder of the main site. The main site's `.htaccess` sends
-`kaizen-jac.org/design/…` to `design.kaizen-jac.org`, so each site only has one address.
+`kaizen-jac.org/development/…` to `development.kaizen-jac.org`, so each site only has one address.
 
 1. **Domain and DNS.** `kaizen-jac.org` must be the hosting account's domain, with its nameservers pointing to
    XeonBD's (from the welcome email). DNS changes can take a few hours to spread.
-2. **Subdomains.** *Account Manager → Subdomain Management*: add `design` and `training`.
+2. **Subdomains.** *Account Manager → Subdomain Management*: add `development` and `training`.
 3. **HTTPS folder.** *Account Manager → Domain Setup → kaizen-jac.org*: set **Private HTML** to "use a symbolic link
    from private_html to public_html". DirectAdmin serves HTTPS from `private_html`; without the link, HTTPS shows an
    empty site.
 4. **SSL.** *Security → SSL Certificates*: get a free Let's Encrypt certificate covering `kaizen-jac.org`,
-   `www.kaizen-jac.org`, `design.kaizen-jac.org` and `training.kaizen-jac.org`. Until it exists, comment out the
+   `www.kaizen-jac.org`, `development.kaizen-jac.org` and `training.kaizen-jac.org`. Until it exists, comment out the
    three "Redirect to HTTPS" lines in each `.htaccess`.
 5. **PHP.** *Extra Features → Select PHP Version* (or *Domain Setup → PHP version*): PHP 8.2 or 8.3, with the
    `fileinfo` and `mbstring` extensions ticked.
 6. **Upload.** *System Info & Files → File Manager*:
    - Open `domains/kaizen-jac.org/public_html`, delete DirectAdmin's default `index.html` and `logo.png`, upload
      `enterprise.zip`, choose **Extract** (into this same folder), then delete the zip.
-   - Open `public_html/design`, upload `design.zip`, extract, and delete the zip. Do the same in `public_html/training`
+   - Open `public_html/development`, upload `development.zip`, extract, and delete the zip. Do the same in `public_html/training`
      with `training.zip`.
 7. **Email.** *E-Mail Manager → E-Mail Accounts*: create `noreply@kaizen-jac.org` (the contact form sends from this
    address). Check that DKIM is on for the domain (*Domain Setup → DKIM* / *E-Mail Manager*), or Gmail may treat
@@ -152,7 +152,7 @@ npm run upload:all                          # upload the existing deploy/ folder
 ```
 
 The script only adds or replaces files, so content, inquiries and photos saved online are kept. If the folders it
-picks are wrong, set `FTP_DIR_ENTERPRISE` / `FTP_DIR_DESIGN` / `FTP_DIR_TRAINING`.
+picks are wrong, set `FTP_DIR_ENTERPRISE` / `FTP_DIR_DEVELOPMENT` / `FTP_DIR_TRAINING`.
 
 ### Updating the code later
 

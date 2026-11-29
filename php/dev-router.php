@@ -5,7 +5,7 @@
 // The admin password comes from ADMIN_PASSWORD in .env.local (or the environment).
 
 $path = rawurldecode((string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH));
-if (!preg_match('#^/(enterprise|design|training)/(api|uploads)/([^/]+)$#', $path, $m)) {
+if (!preg_match('#^/(enterprise|development|training)/(api|uploads)/([^/]+)$#', $path, $m)) {
     http_response_code(404);
     echo 'Not found';
     return true;
@@ -56,7 +56,7 @@ $password = $setting('ADMIN_PASSWORD_' . strtoupper($site)) ?: $setting('ADMIN_P
 $salt = 'kaizen-dev-salt';
 $GLOBALS['KAIZEN_CONFIG'] = [
     'site' => $site,
-    'site_name' => ['enterprise' => 'Kaizen Enterprise', 'design' => 'Kaizen Design & Development', 'training' => 'Kaizen Training Center'][$site],
+    'site_name' => ['enterprise' => 'Kaizen Enterprise', 'development' => 'Kaizen Design & Development', 'training' => 'Kaizen Training Center'][$site],
     'password_hash' => $password === '' ? '' : 'pbkdf2_sha256$1000$' . bin2hex($salt) . '$' . hash_pbkdf2('sha256', $password, $salt, 1000, 64),
     'inquiry_email' => $setting('INQUIRY_EMAIL_' . strtoupper($site)) ?: $setting('INQUIRY_EMAIL'),
     'data_dir' => $storage,

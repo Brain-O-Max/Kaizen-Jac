@@ -1,9 +1,9 @@
 // The three Kaizen websites share this codebase. Each deployment sets SITE to choose which one it serves:
 //   SITE=enterprise  -> Kaizen Enterprise (main domain)
-//   SITE=design      -> Kaizen Design & Development (subdomain)
+//   SITE=development -> Kaizen Design & Development (subdomain)
 //   SITE=training    -> Kaizen Training Center (subdomain)
 
-export type SiteId = 'enterprise' | 'design' | 'training';
+export type SiteId = 'enterprise' | 'development' | 'training';
 export type ThemeId = 'teal' | 'blue' | 'amber';
 
 export interface SiteConfig {
@@ -33,14 +33,14 @@ export const SITES: Record<SiteId, SiteConfig> = {
     defaultUrl: 'http://localhost:3000',
     keywords: 'Kaizen Enterprise, Import Export Bangladesh, Food Import, Multi-Commodity Trade, Infant Formula Import, Kaizen JAC',
   },
-  design: {
-    id: 'design',
+  development: {
+    id: 'development',
     businessId: 'design-dev',
     name: 'Kaizen Design & Development',
     initials: 'KD',
     schemaType: 'RealEstateAgent',
     theme: 'blue',
-    urlEnv: 'SITE_URL_DESIGN',
+    urlEnv: 'SITE_URL_DEVELOPMENT',
     defaultUrl: 'http://localhost:3001',
     keywords: 'Kaizen Design and Development, Real Estate Dhaka, Joint Venture Dhaka, Apartment Construction Dhaka, BNBC, Kaizen JAC',
   },

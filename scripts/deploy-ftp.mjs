@@ -8,7 +8,7 @@
 //   FTP_HOST, FTP_USER, FTP_PASSWORD      the hosting account's FTP login
 //   FTP_PORT                              optional, default 21
 //   FTP_SECURE                            optional: true (default, FTPS), false (plain FTP)
-//   FTP_DIR_ENTERPRISE / _DESIGN / _TRAINING
+//   FTP_DIR_ENTERPRISE / _DEVELOPMENT / _TRAINING
 //                                         optional folder of each site, relative to the FTP login's home.
 //                                         Default: domains/<domain>/public_html (DirectAdmin) or public_html
 //                                         (cPanel) for the main site, and <that>/<subdomain> for the others.
@@ -26,7 +26,7 @@ const require = createRequire(import.meta.url);
 const { loadEnvConfig } = require('@next/env');
 loadEnvConfig(root, false);
 
-const SITES = ['enterprise', 'design', 'training'];
+const SITES = ['enterprise', 'development', 'training'];
 const args = process.argv.slice(2);
 const dryRun = args.includes('--dry-run');
 const arg = args.find((a) => !a.startsWith('--'));
@@ -84,47 +84,54 @@ async function main() {
   const missing = ['FTP_HOST', 'FTP_USER', 'FTP_PASSWORD'].filter((k) => !env(k));
   if (missing.length) throw new Error(`Set ${missing.join(', ')} in .env.production.local first.`);
 
-  const client = new Client(60_000);
   const secure = env('FTP_SECURE').toLowerCase() !== 'false';
   console.log(`Connecting to ${env('FTP_HOST')} as ${env('FTP_USER')} (${secure ? 'FTPS' : 'plain FTP'})...`);
-  await client.access({
-    host: env('FTP_HOST'),
-    port: Number(env('FTP_PORT') || 21),
-    user: env('FTP_USER'),
-    password: env('FTP_PASSWORD'),
-    secure,
-    // Shared hosts often present a certificate for the server's own name, not your domain.
-    secureOptions: { rejectUnauthorized: env('FTP_TLS_STRICT').toLowerCase() === 'true' },
-  });
-  const home = await client.pwd();
+  // A fresh connection per site: the host drops long sessions (ECONNRESET partway through the third site).
+  const connect = async () => {
+    const client = new Client(60_000);
+    await client.access({
+      host: env('FTP_HOST'),
+      port: Number(env('FTP_PORT') || 21),
+      user: env('FTP_USER'),
+      password: env('FTP_PASSWORD'),
+      secure,
+      // Shared hosts often present a certificate for the server's own name, not your domain.
+      secureOptions: { rejectUnauthorized: env('FTP_TLS_STRICT').toLowerCase() === 'true' },
+    });
+    return client;
+  };
 
-  try {
-    for (const site of targets) {
-      const local = path.join(root, 'deploy', site);
-      if (!fs.existsSync(path.join(local, 'index.html'))) {
-        throw new Error(`deploy/${site}/ is missing. Run npm run package:${site} first.`);
-      }
-      const remote = await siteDir(client, site);
-      console.log(`\n=== ${site}: deploy/${site}/ (${countFiles(local)} files) -> ${remote}/`);
-      if (dryRun) continue;
-
-      let done = 0;
-      let last = '';
-      const total = countFiles(local);
-      client.trackProgress((info) => {
-        if (info.type !== 'upload' || info.name === last) return;
-        last = info.name;
-        process.stdout.write(`\r  ${++done}/${total} ${info.name.slice(0, 60).padEnd(60)}`);
-      });
-      await client.cd(home);
-      await client.ensureDir(remote);
-      await client.uploadFromDir(local);
-      client.trackProgress();
-      await client.cd(home);
-      console.log(`\n✓ ${site} uploaded`);
+  for (const site of targets) {
+    const local = path.join(root, 'deploy', site);
+    if (!fs.existsSync(path.join(local, 'index.html'))) {
+      throw new Error(`deploy/${site}/ is missing. Run npm run package:${site} first.`);
     }
-  } finally {
-    client.close();
+    const total = countFiles(local);
+    for (let attempt = 1; ; attempt++) {
+      const client = await connect();
+      try {
+        const remote = await siteDir(client, site);
+        if (attempt === 1) console.log(`\n=== ${site}: deploy/${site}/ (${total} files) -> ${remote}/`);
+        if (dryRun) break;
+        let done = 0;
+        let last = '';
+        client.trackProgress((info) => {
+          if (info.type !== 'upload' || info.name === last) return;
+          last = info.name;
+          process.stdout.write(`\r  ${++done}/${total} ${info.name.slice(0, 60).padEnd(60)}`);
+        });
+        await client.ensureDir(remote);
+        await client.uploadFromDir(local);
+        console.log(`\n✓ ${site} uploaded`);
+        break;
+      } catch (err) {
+        // Uploads only replace files, so starting the site again is safe.
+        if (attempt >= 3 || !/ECONNRESET|ETIMEDOUT|closed|timeout/i.test(err.message)) throw err;
+        console.log(`\n  connection lost (${err.message}), retrying ${site}...`);
+      } finally {
+        client.close();
+      }
+    }
   }
 }
 
