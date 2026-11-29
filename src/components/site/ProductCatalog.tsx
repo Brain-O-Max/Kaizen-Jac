@@ -1,10 +1,20 @@
-import type { Business } from '@/lib/types';
-import { ArrowRight, Package } from 'lucide-react';
+'use client';
+
+import { useCallback, useState } from 'react';
+import { productImages, type Business, type ProductCategory, type ProductItem } from '@/lib/types';
+import { ArrowRight, ChevronRight, Package } from 'lucide-react';
+import DetailModal from './DetailModal';
+import ImageGallery from './ImageGallery';
 
 // Product categories managed in the admin panel (Kaizen Enterprise tab → Product catalog).
 export default function ProductCatalog({ business }: { business: Business }) {
+  const [selected, setSelected] = useState<{ item: ProductItem; category: ProductCategory } | null>(null);
+  const close = useCallback(() => setSelected(null), []);
+
   const categories = business.productCategories?.filter((c) => c.items.length > 0) ?? [];
   if (categories.length === 0) return null;
+
+  const selectedImages = selected ? productImages(selected.item) : [];
 
   return (
     <section id="products" className="py-20 md:py-28 bg-slate-950 text-white border-t border-slate-900">
@@ -36,20 +46,35 @@ export default function ProductCatalog({ business }: { business: Business }) {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {category.items.map((item, idx) => (
-                <article
-                  key={`${item.name}-${idx}`}
-                  className="rounded-2xl bg-slate-900 border border-slate-800 hover:border-teal-700/60 transition-colors overflow-hidden flex flex-col"
-                >
-                  {item.image && (
-                    <img src={item.image} alt={item.name} className="w-full h-44 object-cover" />
-                  )}
-                  <div className="p-5 space-y-2">
-                    <h4 className="text-base font-bold text-white">{item.name}</h4>
-                    <p className="text-xs text-slate-300 leading-relaxed">{item.description}</p>
-                  </div>
-                </article>
-              ))}
+              {category.items.map((item, idx) => {
+                const [thumbnail] = productImages(item);
+                return (
+                  <article
+                    key={`${item.name}-${idx}`}
+                    className="rounded-2xl bg-slate-900 border border-slate-800 hover:border-teal-700/60 transition-colors overflow-hidden flex flex-col"
+                  >
+                    {thumbnail && (
+                      <button type="button" onClick={() => setSelected({ item, category })} className="block" aria-label={`View details of ${item.name}`}>
+                        <img src={thumbnail} alt={item.name} loading="lazy" className="w-full h-44 object-cover" />
+                      </button>
+                    )}
+                    <div className="p-5 space-y-2 flex-1">
+                      <h4 className="text-base font-bold text-white">{item.name}</h4>
+                      <p className="text-xs text-slate-300 leading-relaxed line-clamp-3">{item.description}</p>
+                    </div>
+                    <div className="px-5 py-3 border-t border-slate-800 flex justify-end">
+                      <button
+                        type="button"
+                        onClick={() => setSelected({ item, category })}
+                        className="flex items-center gap-1 text-xs font-semibold text-teal-400 hover:text-teal-300 transition-colors"
+                      >
+                        <span>View Details</span>
+                        <ChevronRight className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           </div>
         ))}
@@ -65,6 +90,33 @@ export default function ProductCatalog({ business }: { business: Business }) {
         </div>
 
       </div>
+
+      {selected && (
+        <DetailModal
+          label={selected.category.tag || selected.category.title}
+          labelClass="text-teal-400"
+          title={selected.item.name}
+          onClose={close}
+          footer={
+            <>
+              <button type="button" onClick={close} className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">
+                Close
+              </button>
+              <a href="#contact" onClick={close} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-500 text-xs font-bold text-white shadow-md">
+                Inquire About This Product <ArrowRight className="w-3.5 h-3.5" />
+              </a>
+            </>
+          }
+        >
+          {selectedImages.length > 0 && (
+            <ImageGallery images={selectedImages} alt={selected.item.name} heightClass="h-56 sm:h-80 rounded-xl" thumbnails />
+          )}
+          <div className="text-xs text-slate-400">
+            Category: <span className="font-semibold text-slate-200">{selected.category.title}</span>
+          </div>
+          <p className="text-sm text-slate-300 leading-relaxed whitespace-pre-line">{selected.item.description}</p>
+        </DetailModal>
+      )}
     </section>
   );
 }

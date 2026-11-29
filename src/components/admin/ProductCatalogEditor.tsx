@@ -1,8 +1,8 @@
 'use client';
 
 import { Plus, Trash2 } from 'lucide-react';
-import type { ProductCategory, ProductItem } from '@/lib/types';
-import ImageField from './ImageField';
+import { productImages, type ProductCategory, type ProductItem } from '@/lib/types';
+import MultiImageField from './MultiImageField';
 import TextField from './TextField';
 
 interface ProductCatalogEditorProps {
@@ -69,7 +69,12 @@ export default function ProductCatalogEditor({ categories = [], onChange }: Prod
                 </div>
                 <TextField label="Product name" value={item.name} onChange={(name) => updateItem(ci, ii, { name })} />
                 <TextField label="Description" multiline value={item.description} onChange={(description) => updateItem(ci, ii, { description })} />
-                <ImageField label="Photo (optional)" value={item.image} onChange={(image) => updateItem(ci, ii, { image })} />
+                <MultiImageField
+                  label="Photos"
+                  hint="The first photo is shown on the product card; all of them in the View Details popup."
+                  value={productImages(item)}
+                  onChange={(images) => updateItem(ci, ii, { images, image: images[0] })}
+                />
               </div>
             ))}
             <button

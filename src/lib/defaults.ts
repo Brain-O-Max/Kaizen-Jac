@@ -56,6 +56,7 @@ export const defaultContent: SiteContent = {
       shortTitle: "Real Estate & Construction",
       tagline: "Evolving Lifestyles Through Engineering Precision & Refined Architecture",
       image: "/uploads/kaizen_building_design.jpg",
+      images: ["/uploads/kaizen_building_design.jpg", "/uploads/hero-design-1.jpg", "/uploads/hero-design-2.jpg", "/uploads/hero-design-3.jpg"],
       accentColor: "#2563EB",
       badge: "Architecture & Real Estate",
       summary: "Prioritizing architectural refinement, BNBC structural safety compliance, and joint-venture asset management for Dhaka landowners.",
@@ -85,6 +86,7 @@ export const defaultContent: SiteContent = {
         {
           id: "proj-1",
           name: "The Infinity Tower",
+          images: ["/uploads/project-infinity-tower-1.jpg", "/uploads/project-infinity-tower-2.jpg"],
           category: "Commercial & Luxury Residential",
           status: "Ongoing Flagship Venture",
           location: "Block F, Banani, Dhaka",
@@ -97,6 +99,7 @@ export const defaultContent: SiteContent = {
         {
           id: "proj-2",
           name: "Mohanogor Eco-Residences",
+          images: ["/uploads/project-eco-residences-1.jpg", "/uploads/project-eco-residences-2.jpg"],
           category: "Luxury Residential Apartments",
           status: "Under Construction",
           location: "Block D, Mohanogor Project, Rampura, Dhaka",
@@ -109,6 +112,7 @@ export const defaultContent: SiteContent = {
         {
           id: "proj-3",
           name: "Banani Executive Enclave",
+          images: ["/uploads/project-banani-enclave-1.jpg", "/uploads/project-banani-enclave-2.jpg"],
           category: "Corporate Office Hub",
           status: "Planning & Land Joint-Venture",
           location: "Road 1, Block F, Banani, Dhaka",
@@ -121,6 +125,7 @@ export const defaultContent: SiteContent = {
         {
           id: "proj-4",
           name: "Greater Dhaka Residential Enclave",
+          images: ["/uploads/project-dhaka-residential-1.jpg", "/uploads/project-dhaka-residential-2.jpg"],
           category: "Joint-Venture Landowner Venture",
           status: "Landowner Applications Open",
           location: "Emerging Micro-Markets, Greater Dhaka",
@@ -137,6 +142,7 @@ export const defaultContent: SiteContent = {
       shortTitle: "International Multi-Commodity Trade",
       tagline: "Connecting Global Supply Chains with Quality Food & Non-Food Goods",
       image: "/uploads/kaizen_enterprise_trade.jpg",
+      images: ["/uploads/kaizen_enterprise_trade.jpg", "/uploads/hero-enterprise-1.jpg", "/uploads/hero-enterprise-2.jpg", "/uploads/hero-enterprise-3.jpg"],
       accentColor: "#0D9488",
       badge: "Import, Export & Distribution",
       summary: "A premier multi-commodity international trading house headquartered in Dhaka, specializing in high-demand Food and Non-Food trade.",
@@ -170,14 +176,17 @@ export const defaultContent: SiteContent = {
           items: [
             {
               name: "First Infant Formula",
+              images: ["/uploads/product-infant-formula-1.jpg", "/uploads/product-infant-formula-2.jpg"],
               description: "Based on whey protein, this is the primary choice for newborns and babies up to 12 months if breastfeeding is not used or needs supplementing."
             },
             {
               name: "Follow-On & Growing-Up Milk",
+              images: ["/uploads/product-growing-up-milk-1.jpg", "/uploads/product-growing-up-milk-2.jpg"],
               description: "Designed for older infants and toddlers (from 6 months to 2+ years) to complement a broadening solid-food diet, such as Aptamil Stage 4 or Nido."
             },
             {
               name: "Vitamin D and Micronutrients",
+              images: ["/uploads/product-micronutrients-1.jpg", "/uploads/product-micronutrients-2.jpg"],
               description: "Exclusively breastfed babies or those consuming less than 500ml of formula per day generally require a daily vitamin D supplement (8.5 to 10 µg) from birth."
             }
           ]
@@ -190,14 +199,17 @@ export const defaultContent: SiteContent = {
           items: [
             {
               name: "Complementary Foods (6+ Months)",
+              images: ["/uploads/product-complementary-food-1.jpg", "/uploads/product-complementary-food-2.jpg"],
               description: "Solid foods should start around 6 months while continuing breast milk or formula. Begin with iron-fortified baby cereals, pureed vegetables, fruits, and soft mashable foods."
             },
             {
               name: "Fortified Cereals",
+              images: ["/uploads/product-fortified-cereal-1.jpg", "/uploads/product-fortified-cereal-2.jpg"],
               description: "Products like Nestlé Cerelac provide added iron, zinc, and energy to support rapid cognitive and physical development."
             },
             {
               name: "Calorie and Nutrient Boosting",
+              images: ["/uploads/product-nutrient-boost-1.jpg", "/uploads/product-nutrient-boost-2.jpg"],
               description: "For slow-weight-gain scenarios under medical guidance, dry iron-fortified cereal or powdered baby formula can be mixed into pureed meats or vegetables."
             }
           ]
@@ -208,6 +220,7 @@ export const defaultContent: SiteContent = {
         {
           id: "trade-1",
           name: "Global Agro & Food Commodities Division",
+          images: ["/uploads/project-agro-food-1.jpg", "/uploads/project-agro-food-2.jpg"],
           category: "Food Imports & Bulk Sourcing",
           status: "Active Year-Round Supply",
           location: "Chattogram Port & Dhaka Cold Storage",
@@ -219,6 +232,7 @@ export const defaultContent: SiteContent = {
         {
           id: "trade-2",
           name: "Flavors of Bangladesh Export Line",
+          images: ["/uploads/project-bd-export-1.jpg", "/uploads/project-bd-export-2.jpg", "/uploads/project-bd-export-3.jpg"],
           category: "Premium Agro & Seafood Exports",
           status: "Exporting to Europe, Middle East & USA",
           location: "Mongla Port & Dhaka Airport Cargo",
@@ -229,6 +243,7 @@ export const defaultContent: SiteContent = {
         {
           id: "trade-3",
           name: "RMG & Industrial Textile Raw Material Sourcing",
+          images: ["/uploads/project-textile-1.jpg", "/uploads/project-textile-2.jpg"],
           category: "Non-Food Industrial Imports",
           status: "Partnered with 45+ RMG Factories",
           location: "Benapole Land Port & Dhaka EPZ",
@@ -238,6 +253,7 @@ export const defaultContent: SiteContent = {
         {
           id: "trade-4",
           name: "Eco-Friendly Jute & Leather Export Portfolio",
+          images: ["/uploads/project-jute-leather-1.jpg", "/uploads/project-jute-leather-2.jpg"],
           category: "Non-Food Green Exports",
           status: "Active Export Orders",
           location: "Chattogram Seaport to Global Ports",
@@ -252,6 +268,7 @@ export const defaultContent: SiteContent = {
       shortTitle: "Technical & Vocational HR Development",
       tagline: "Transforming Raw Human Potential into Employment-Ready Technical Assets",
       image: "/uploads/kaizen_training_center.jpg",
+      images: ["/uploads/kaizen_training_center.jpg", "/uploads/hero-training-1.jpg", "/uploads/hero-training-2.jpg", "/uploads/hero-training-3.jpg"],
       accentColor: "#D97706",
       badge: "TVET & Workforce Empowerment",
       summary: "A premier TVET institute bridging the skills gap with 80% practical, hands-on trade training and international career placement support.",
@@ -281,6 +298,7 @@ export const defaultContent: SiteContent = {
         {
           id: "course-1",
           name: "Caregiving & Healthcare Support (Global Migration Track)",
+          images: ["/uploads/project-caregiving-1.jpg", "/uploads/project-caregiving-2.jpg"],
           category: "Healthcare & Overseas Employment",
           duration: "3 Months (300 Practical Lab Hours)",
           targetMarket: "Japan TITP, Middle East & European Care Sectors",
@@ -290,6 +308,7 @@ export const defaultContent: SiteContent = {
         {
           id: "course-2",
           name: "Industrial Electrical Trades & Renewable Solar Wiring",
+          images: ["/uploads/project-electrical-solar-1.jpg", "/uploads/project-electrical-solar-2.jpg"],
           category: "Engineering & Technical Construction",
           duration: "3 Months (80% Shop-Floor Rigging)",
           targetMarket: "Domestic Real Estate & Industrial Plants",
@@ -299,6 +318,7 @@ export const defaultContent: SiteContent = {
         {
           id: "course-3",
           name: "Consumer Electronics & Hardware Repair Diagnostics",
+          images: ["/uploads/project-electronics-repair-1.jpg", "/uploads/project-electronics-repair-2.jpg"],
           category: "Hardware Engineering & Micro-Soldering",
           duration: "2 Months (Hands-on Bench Repair)",
           targetMarket: "Telecom Repair Shops & Electronics Manufacturers",
@@ -308,6 +328,7 @@ export const defaultContent: SiteContent = {
         {
           id: "course-4",
           name: "IT Support, Graphic Design & Digital Freelancing",
+          images: ["/uploads/project-it-freelancing-1.jpg", "/uploads/project-it-freelancing-2.jpg"],
           category: "Information Technology & Remote Work",
           duration: "3 Months (Multimedia Computer Lab)",
           targetMarket: "Corporate IT Support & International Freelance Platforms",

@@ -2,9 +2,9 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import { Check, Download, Loader2, Plus, Save, Trash2 } from 'lucide-react';
-import { ENTERPRISE_ID, type Office, type ProductCategory, type Project, type Service, type SiteContent } from '@/lib/types';
+import { ENTERPRISE_ID, heroImages, type Office, type ProductCategory, type Project, type Service, type SiteContent } from '@/lib/types';
 import { API, apiFetch } from '@/lib/api';
-import ImageField from './ImageField';
+import MultiImageField from './MultiImageField';
 import ProductCatalogEditor from './ProductCatalogEditor';
 import TextField from './TextField';
 
@@ -69,10 +69,12 @@ interface ObjectListProps<T extends object> {
   newItem: () => T;
   onChange: (items: T[]) => void;
   itemTitle?: (item: T, index: number) => string;
+  // Also show an image list for each item (stored in its `images` field).
+  withImages?: { label: string; hint?: string };
 }
 
-function ObjectList<T extends object>({ label, items = [], fields, newItem, onChange, itemTitle }: ObjectListProps<T>) {
-  const update = (i: number, key: string, value: string) =>
+function ObjectList<T extends object>({ label, items = [], fields, newItem, onChange, itemTitle, withImages }: ObjectListProps<T>) {
+  const update = (i: number, key: string, value: unknown) =>
     onChange(items.map((item, j) => (j === i ? { ...item, [key]: value } : item)));
   return (
     <div className="space-y-3">
@@ -100,6 +102,14 @@ function ObjectList<T extends object>({ label, items = [], fields, newItem, onCh
                 </div>
               ))}
             </div>
+            {withImages && (
+              <MultiImageField
+                label={withImages.label}
+                hint={withImages.hint}
+                value={record.images as string[] | undefined}
+                onChange={(urls) => update(i, 'images', urls)}
+              />
+            )}
           </div>
         );
       })}
@@ -281,7 +291,15 @@ export default function ContentEditor({ initialContent }: { initialContent: Site
       {business && (
         <div className="space-y-5">
           <Section title="Overview">
-            <ImageField label="Cover image" {...field(bPath('image'))} />
+            <MultiImageField
+              label="Hero images (slideshow at the top of the page)"
+              hint="The first image is the main one; it is also used when the site is shared on social media."
+              value={heroImages(business)}
+              onChange={(urls) => {
+                setContent((c) => setIn(setIn(c, bPath('images'), urls), bPath('image'), urls[0] ?? ''));
+                setDirty(true);
+              }}
+            />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <TextField label="Name" {...field(bPath('name'))} />
               <TextField label="Short title" {...field(bPath('shortTitle'))} />
@@ -336,6 +354,7 @@ export default function ContentEditor({ initialContent }: { initialContent: Site
               })}
               items={business.projects}
               itemTitle={(p, i) => p.name || `Item ${i + 1}`}
+              withImages={{ label: 'Photos (shown in the "View Details" popup only)' }}
               onChange={field<Project[]>(bPath('projects')).onChange}
             />
           </Section>

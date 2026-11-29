@@ -1,8 +1,10 @@
 'use client';
 
-import { useState } from 'react';
-import type { Business, Project } from '@/lib/types';
+import { useCallback, useState } from 'react';
+import { projectImages, type Business, type Project } from '@/lib/types';
 import { Building, Clock, MapPin, ChevronRight } from 'lucide-react';
+import DetailModal from './DetailModal';
+import ImageGallery from './ImageGallery';
 
 const HEADINGS: Record<string, string> = {
   'design-dev': 'Active Real Estate Projects & Ventures',
@@ -13,6 +15,7 @@ const HEADINGS: Record<string, string> = {
 // Project / trade-line / course cards for one business, with a quick-inspect popup.
 export default function ProjectShowcase({ business }: { business: Business }) {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const close = useCallback(() => setSelectedProject(null), []);
 
   if (!business.projects || business.projects.length === 0) return null;
 
@@ -96,52 +99,58 @@ export default function ProjectShowcase({ business }: { business: Business }) {
         ))}
       </div>
 
-      {/* Single Project Quick Inspector Modal */}
+      {/* Single Project Quick Inspector Modal: the photos appear here only, not on the cards. */}
       {selectedProject && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
-          <div className="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl text-white space-y-4 animate-fadeIn">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-blue-400">
-                {selectedProject.category}
-              </span>
-              <button
-                onClick={() => setSelectedProject(null)}
-                className="text-slate-400 hover:text-white"
-              >
-                ✕
-              </button>
+        <DetailModal
+          label={selectedProject.category}
+          title={selectedProject.name}
+          onClose={close}
+          footer={
+            <button
+              type="button"
+              onClick={close}
+              className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white shadow-md"
+            >
+              Close Inspector
+            </button>
+          }
+        >
+          {projectImages(selectedProject).length > 0 && (
+            <ImageGallery
+              images={projectImages(selectedProject)}
+              alt={selectedProject.name}
+              heightClass="h-56 sm:h-80 rounded-xl"
+              thumbnails
+            />
+          )}
+
+          {(selectedProject.location || selectedProject.duration || selectedProject.status) && (
+            <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs text-slate-300">
+              {selectedProject.location && (
+                <span className="flex items-center gap-1.5">
+                  <MapPin className="w-4 h-4 text-blue-400" />
+                  {selectedProject.location}
+                </span>
+              )}
+              {selectedProject.duration && (
+                <span className="flex items-center gap-1.5">
+                  <Clock className="w-4 h-4 text-amber-400" />
+                  {selectedProject.duration}
+                </span>
+              )}
+              {selectedProject.status && <span className="text-emerald-400 font-semibold">{selectedProject.status}</span>}
             </div>
+          )}
 
-            <h3 className="text-xl font-bold text-white">
-              {selectedProject.name}
-            </h3>
+          <p className="text-sm text-slate-300 leading-relaxed">
+            {selectedProject.description}
+          </p>
 
-            {selectedProject.location && (
-              <div className="text-xs text-slate-300 flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-blue-400" />
-                <span>{selectedProject.location}</span>
-              </div>
-            )}
-
-            <p className="text-xs text-slate-300 leading-relaxed">
-              {selectedProject.description}
-            </p>
-
-            <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-              <div className="text-xs font-bold text-amber-400">Key Features & Technical Specs</div>
-              <div className="text-xs text-slate-300 leading-relaxed">{selectedProject.highlights}</div>
-            </div>
-
-            <div className="pt-2 flex justify-end">
-              <button
-                onClick={() => setSelectedProject(null)}
-                className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white shadow-md"
-              >
-                Close Inspector
-              </button>
-            </div>
+          <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+            <div className="text-xs font-bold text-amber-400">Key Features & Technical Specs</div>
+            <div className="text-xs text-slate-300 leading-relaxed">{selectedProject.highlights}</div>
           </div>
-        </div>
+        </DetailModal>
       )}
 
     </div>

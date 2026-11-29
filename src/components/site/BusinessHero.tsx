@@ -1,5 +1,6 @@
-import type { Business } from '@/lib/types';
+import { heroImages, type Business } from '@/lib/types';
 import { ArrowRight, Anchor, GraduationCap, Users } from 'lucide-react';
+import ImageGallery from './ImageGallery';
 import type { Theme } from './theme';
 
 interface BusinessHeroProps {
@@ -66,9 +67,9 @@ export default function BusinessHero({ business, theme, hasProducts }: BusinessH
 
           <div className="lg:col-span-5">
             <div className="relative rounded-2xl overflow-hidden border border-slate-800 shadow-2xl">
-              <img src={business.image} alt={business.name} className="w-full h-72 sm:h-96 object-cover" />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent"></div>
-              <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-xs">
+              <ImageGallery images={heroImages(business)} alt={business.name} heightClass="h-72 sm:h-96" autoPlayMs={5000} />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent pointer-events-none"></div>
+              <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-xs pointer-events-none">
                 <span className="px-3 py-1 rounded-md bg-slate-900/90 border border-slate-800 font-semibold text-white">
                   {business.badge}
                 </span>
